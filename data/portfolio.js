@@ -2,8 +2,7 @@ const portfolioData = [
   {
     "id": "sarauaurora",
     "tags": [
-      "Branding",
-      "Identidade Visual"
+          "Design Gráfico"
     ],
     "year": "2023",
     "title": {
@@ -62,8 +61,7 @@ const portfolioData = [
   {
     "id": "xadrezerdax",
     "tags": [
-      "Branding",
-      "Design Editorial"
+          "Design de Produto"
     ],
     "year": "2024",
     "title": {
@@ -167,8 +165,7 @@ const portfolioData = [
   {
     "id": "vinil-attack",
     "tags": [
-      "Branding",
-      "Design Gráfico"
+          "Design Gráfico"
     ],
     "year": "2022",
     "title": {
@@ -257,8 +254,9 @@ const portfolioData = [
   {
     "id": "tropicalcacau",
     "tags": [
-      "Branding",
-      "Design de Produto"
+          "Design Estratégico",
+          "Design Gráfico",
+          "Design de Produto"
     ],
     "year": "2023",
     "title": {
@@ -432,8 +430,10 @@ const portfolioData = [
   {
     "id": "suru-moveis-decoloniais",
     "tags": [
-      "Produto Físico",
-      "Fabricação"
+          "Design Estratégico",
+          "Design Gráfico",
+          "Design de Produto",
+          "Web"
     ],
     "year": "2022 - 2025",
     "title": {
@@ -617,8 +617,8 @@ const portfolioData = [
   {
     "id": "rewave-plastic-studio-a",
     "tags": [
-      "Design de Produto",
-      "Sustentabilidade"
+          "Design Gráfico",
+          "Fotografia"
     ],
     "year": "2024",
     "title": {
@@ -1007,8 +1007,7 @@ const portfolioData = [
   {
     "id": "organnact",
     "tags": [
-      "Branding",
-      "Design Gráfico"
+          "Design Editorial"
     ],
     "year": "2023",
     "title": {
@@ -1107,8 +1106,8 @@ const portfolioData = [
   {
     "id": "palais-reformas",
     "tags": [
-      "Branding",
-      "Identidade Visual"
+          "Design Gráfico",
+          "Audiovisual"
     ],
     "year": "2024",
     "title": {
@@ -1237,8 +1236,7 @@ const portfolioData = [
   {
     "id": "future-futures",
     "tags": [
-      "Design Estratégico",
-      "Inovação"
+          "Design Gráfico"
     ],
     "year": "2024",
     "title": {
@@ -1367,8 +1365,8 @@ const portfolioData = [
   {
     "id": "human-robotics",
     "tags": [
-      "Branding",
-      "UX/UI"
+          "Design Estratégico",
+          "Design Gráfico"
     ],
     "year": "2024",
     "title": {
@@ -1802,8 +1800,8 @@ const portfolioData = [
   {
     "id": "floar-atelie",
     "tags": [
-      "Branding",
-      "Identidade Visual"
+          "Design Estratégico",
+          "Design Gráfico"
     ],
     "year": "2023",
     "title": {
@@ -1932,8 +1930,9 @@ const portfolioData = [
   {
     "id": "a-pinha",
     "tags": [
-      "Identidade Visual",
-      "Branding"
+          "Design Estratégico",
+          "Design Gráfico",
+          "Audiovisual"
     ],
     "year": "2023",
     "title": {
@@ -2032,8 +2031,7 @@ const portfolioData = [
   {
     "id": "cwb-jazz-club",
     "tags": [
-      "Branding",
-      "Identidade Visual"
+          "Design Gráfico"
     ],
     "year": "2024",
     "title": {
@@ -2092,8 +2090,8 @@ const portfolioData = [
   {
     "id": "komba-kombucha",
     "tags": [
-      "Design de Embalagem",
-      "Branding"
+          "Design Estratégico",
+          "Design Gráfico"
     ],
     "year": "2023",
     "title": {
@@ -2217,8 +2215,7 @@ const portfolioData = [
   {
     "id": "cogu-go",
     "tags": [
-      "Design Estratégico",
-      "Branding"
+          "Design Gráfico"
     ],
     "year": "2024",
     "title": {
@@ -2322,8 +2319,8 @@ const portfolioData = [
   {
     "id": "boreal-amazonia",
     "tags": [
-      "Design Estratégico",
-      "Identidade Visual"
+          "Design Editorial",
+          "Design Gráfico"
     ],
     "year": "2024",
     "title": {
@@ -2487,8 +2484,7 @@ const portfolioData = [
   {
     "id": "globusiness-center",
     "tags": [
-      "Branding",
-      "Identidade Visual"
+          "Design Gráfico"
     ],
     "year": "2024",
     "title": {
@@ -2532,8 +2528,8 @@ const portfolioData = [
   {
     "id": "somei",
     "tags": [
-      "Branding",
-      "Design Gráfico"
+          "UI/UX",
+          "Design Estratégico"
     ],
     "year": "2023",
     "title": {
@@ -2657,8 +2653,11 @@ const portfolioData = [
   {
     "id": "rede-aoba",
     "tags": [
-      "Branding",
-      "Identidade Visual"
+          "UI/UX",
+          "Design Estratégico",
+          "Audiovisual",
+          "Design Gráfico",
+          "Design de Produto"
     ],
     "year": "2024",
     "title": {
@@ -2822,8 +2821,8 @@ const portfolioData = [
   {
     "id": "central-copasol",
     "tags": [
-      "Identidade Visual",
-      "Design Gráfico"
+          "Design Editorial",
+          "Fotografia"
     ],
     "year": "2023",
     "title": {
@@ -2972,8 +2971,7 @@ const portfolioData = [
   {
     "id": "nintendo-gate-control",
     "tags": [
-      "Branding",
-      "UX/UI"
+          "Design de Produto"
     ],
     "year": "2020",
     "title": {
@@ -3022,8 +3020,7 @@ const portfolioData = [
   {
     "id": "luminaria-abacaxi",
     "tags": [
-      "Design de Produto",
-      "Fabricação"
+          "Design de Produto"
     ],
     "year": "2022",
     "title": {
@@ -3077,8 +3074,7 @@ const portfolioData = [
   {
     "id": "nomade-samira",
     "tags": [
-      "Produto Físico",
-      "Design de Produto"
+          "Design Gráfico"
     ],
     "year": "2024",
     "title": {
@@ -3127,8 +3123,9 @@ const portfolioData = [
   {
     "id": "calisto-resolve",
     "tags": [
-      "Branding",
-      "UX/UI"
+          "Design Estratégico",
+          "Design Gráfico",
+          "Design Editorial"
     ],
     "year": "2024",
     "title": {
@@ -3207,8 +3204,10 @@ const portfolioData = [
   {
     "id": "divas-house",
     "tags": [
-      "Branding",
-      "Identidade Visual"
+          "Design Estratégico",
+          "Design Gráfico",
+          "Design de Produto",
+          "Web"
     ],
     "year": "2024",
     "title": {
@@ -3387,8 +3386,11 @@ const portfolioData = [
   {
     "id": "colletive",
     "tags": [
-      "Branding",
-      "Identidade Visual"
+          "Design Estratégico",
+          "Web",
+          "Design de Produto",
+          "Design Gráfico",
+          "Audiovisual"
     ],
     "year": "2024",
     "title": {
@@ -3427,8 +3429,8 @@ const portfolioData = [
   {
     "id": "universe-unvs",
     "tags": [
-      "Branding",
-      "Identidade Visual"
+          "Design Gráfico",
+          "Design de Produto"
     ],
     "year": "2024",
     "title": {
@@ -3502,8 +3504,7 @@ const portfolioData = [
   {
     "id": "horta-pcd",
     "tags": [
-      "Branding",
-      "Identidade Visual"
+          "Design de Produto"
     ],
     "year": "2024",
     "title": {
@@ -3587,8 +3588,7 @@ const portfolioData = [
   {
     "id": "coletivo-seiva",
     "tags": [
-      "Branding",
-      "Identidade Visual"
+          "Design Gráfico"
     ],
     "year": "2024",
     "title": {
@@ -3647,8 +3647,10 @@ const portfolioData = [
   {
     "id": "bem-bolado-cultural",
     "tags": [
-      "Branding",
-      "Identidade Visual"
+          "Design Estratégico",
+          "Design Gráfico",
+          "Design de Produto",
+          "Audiovisual"
     ],
     "year": "2024",
     "title": {
@@ -3707,8 +3709,7 @@ const portfolioData = [
   {
     "id": "pocket-cultural",
     "tags": [
-      "Branding",
-      "Identidade Visual"
+          "Design Gráfico"
     ],
     "year": "2024",
     "title": {
@@ -3762,8 +3763,7 @@ const portfolioData = [
   {
     "id": "visitor-health",
     "tags": [
-      "Branding",
-      "Identidade Visual"
+          "Design Gráfico"
     ],
     "year": "2024",
     "title": {
@@ -3797,8 +3797,8 @@ const portfolioData = [
   {
     "id": "raw-agency",
     "tags": [
-      "Branding",
-      "Identidade Visual"
+          "Design Gráfico",
+          "Design Editorial"
     ],
     "year": "2024",
     "title": {
@@ -3927,8 +3927,8 @@ const portfolioData = [
   {
     "id": "bear-design-studio",
     "tags": [
-      "Branding",
-      "Identidade Visual"
+          "Design Gráfico",
+          "Design Editorial"
     ],
     "year": "2024",
     "title": {
@@ -4027,8 +4027,7 @@ const portfolioData = [
   {
     "id": "miraj-design-studio",
     "tags": [
-      "Branding",
-      "Identidade Visual"
+          "Design Gráfico"
     ],
     "year": "2024",
     "title": {
@@ -4077,8 +4076,7 @@ const portfolioData = [
   {
     "id": "babilonia-hookah-lounge",
     "tags": [
-      "Branding",
-      "Identidade Visual"
+          "Design Gráfico"
     ],
     "year": "2024",
     "title": {

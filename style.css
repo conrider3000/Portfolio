@@ -647,36 +647,6 @@ body * {
 }
 
 
-/* Back buttons inside views */
-.psicromia-back-btn, .cascade-back-btn {
-  position: fixed;
-  top: 4.5rem;
-  left: 2rem;
-  background-color: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  backdrop-filter: blur(25px) saturate(140%);
-  -webkit-backdrop-filter: blur(25px) saturate(140%);
-  padding: 0.5rem 0.85rem; 
-  border-radius: 40px;
-  font-family: var(--font-sans);
-  font-size: 0.8rem;
-  font-weight: 500;
-  color: var(--text-color);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-  z-index: 1010;
-  transition: var(--transition-fast);
-}
-
-.psicromia-back-btn:hover, .cascade-back-btn:hover {
-  background-color: var(--text-color);
-  color: var(--bg-color);
-  transform: translateY(-2px);
-}
-
-.cascade-back-btn {
-  opacity: 0;
-  pointer-events: none;
-}
 
 .orbit-ring {
   position: absolute;
@@ -1868,4 +1838,178 @@ body[data-theme='light'] .admin-reorder-btn:hover {
 
 @keyframes mosaic-spin {
   to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+/* ==========================================================================
+   INTERACTIVE MOBILE STYLES (≤ 768px)
+   ========================================================================== */
+@media (max-width: 768px) {
+  /* Oculta aviso antigo */
+  .mobile-dev-overlay {
+    display: none !important;
+  }
+
+  body.is-mobile {
+    overflow: hidden !important; /* Trava viewport no modo cascata */
+  }
+
+  /* Evita scroll do browser ao arrastar a cascata */
+  body.is-mobile #projects-scene {
+    touch-action: none !important;
+  }
+
+  /* Ajustes de espaçamento do Header */
+  .header {
+    padding: 0 1rem !important;
+  }
+  .nav {
+    gap: 1rem !important;
+  }
+  .nav__list {
+    gap: 0.5rem !important;
+  }
+
+  /* Painel de Info do Projeto (Abaixo do arquivo ativo) */
+  body.is-mobile .project-info-panel {
+    display: block !important;
+    position: fixed !important;
+    top: auto !important;
+    bottom: 2rem !important;
+    left: 5% !important;
+    width: 90% !important;
+    transform: none !important;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: 14px;
+    padding: 1.25rem !important;
+    box-shadow: var(--card-shadow);
+    z-index: 100 !important;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+
+  /* Galeria Vertical (Psicromia) Mobile */
+  body.is-mobile #psicromia-scene {
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    display: block !important;
+    padding: calc(var(--header-height) + 1rem) 1rem 4rem !important;
+    height: 100vh !important;
+    box-sizing: border-box;
+    background: var(--bg-color);
+  }
+
+  body.is-mobile .psicromia-space {
+    flex-direction: column !important;
+    padding: 0 !important;
+    height: auto !important;
+    align-items: stretch !important;
+  }
+
+  /* Card Informativo do Projeto no Topo */
+  body.is-mobile .project-detail-header {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 1.5rem !important;
+    margin-bottom: 1.5rem !important;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: 14px;
+    box-shadow: var(--card-shadow);
+    box-sizing: border-box;
+  }
+
+  /* Imagens Verticais */
+  body.is-mobile .psicromia-track {
+    flex-direction: column !important;
+    gap: 1rem !important;
+    width: 100% !important;
+    height: auto !important;
+    overflow-x: visible !important;
+    overflow-y: visible !important;
+    padding: 0 !important;
+  }
+
+  body.is-mobile .mosaic-card {
+    width: 100% !important;
+    height: auto !important;
+    aspect-ratio: 16/9;
+    flex-shrink: 0 !important;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  body.is-mobile .mosaic-media {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+  }
+
+
+}
+
+.filter-toggle-btn {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-top: 18px;
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  transition: color 0.2s ease;
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.filter-toggle-btn:hover, .filter-toggle-btn.active {
+  color: var(--text-color);
+}
+.filter-dropdown {
+  position: absolute;
+  top: calc(100% + 48px);
+  left: 50%;
+  background: transparent;
+  border: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -10px);
+  transition: all 0.3s ease;
+  z-index: 1000;
+  min-width: 140px;
+}
+.filter-dropdown.active {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(-50%, 0);
+}
+.filter-option {
+  background: none;
+  border: none;
+  text-align: center;
+  padding: 0.2rem 0;
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  cursor: pointer;
+  border-radius: 0;
+  transition: color 0.2s ease;
+}
+.filter-option:hover, .filter-option.selected {
+  color: var(--text-color);
+  background: transparent;
 }

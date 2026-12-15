@@ -1,6 +1,7 @@
 // ==========================================================================
 // CONFIGURATION & GLOBAL STATE
 // ==========================================================================
+const IS_MOBILE = window.innerWidth <= 768 || /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 let currentLanguage = 'pt';
 let currentTheme = 'light';
 let activeView = 'orbit'; // 'orbit', 'cascade', or 'psicromia'
@@ -14,7 +15,7 @@ let isEntryAnimating = true;
 
 // Load portfolio data from localStorage if available, otherwise use default portfolioData
 // Version flag so we can force re-sync when portfolio.js is updated
-const DATA_VERSION = '9';
+const DATA_VERSION = '10';
 let projectsDb = [];
 try {
   const cachedVersion = localStorage.getItem('portfolio_data_version');
@@ -86,6 +87,94 @@ let currentLightboxItems = [];
 let currentLightboxIndex = -1;
 
 // Unified media items (scraped projects only, no fake/placeholder items)
+let currentFilterTag = 'All';
+
+window.toggleFilterMenu = function(e) {
+  if (e) {
+    e.preventDefault();
+    e.stopPropagation();
+  }
+  const dropdown = document.getElementById('filter-dropdown');
+  const btn = document.getElementById('filter-toggle-btn');
+  if (!dropdown || !btn) return;
+  
+  const isActive = dropdown.classList.contains('active');
+  if (!isActive) {
+    populateFilterDropdown();
+    dropdown.classList.add('active');
+    btn.classList.add('active');
+  } else {
+    dropdown.classList.remove('active');
+    btn.classList.remove('active');
+  }
+}
+
+document.addEventListener('click', (e) => {
+  const dropdown = document.getElementById('filter-dropdown');
+  const btn = document.getElementById('filter-toggle-btn');
+  if (dropdown && btn) {
+    if (!dropdown.contains(e.target) && e.target !== btn) {
+      dropdown.classList.remove('active');
+      btn.classList.remove('active');
+    }
+  }
+});
+
+function getUniqueTags() {
+  const tags = new Set();
+  projectsDb.forEach(p => {
+    if (p.tags && Array.isArray(p.tags)) {
+      p.tags.forEach(t => tags.add(t));
+    }
+  });
+  return Array.from(tags).sort();
+}
+
+function applyFilter(tag) {
+  currentFilterTag = tag;
+  const dropdown = document.getElementById('filter-dropdown');
+  if (dropdown) dropdown.classList.remove('active');
+  const btn = document.getElementById('filter-toggle-btn');
+  if (btn) btn.classList.remove('active');
+  
+  // Reset interaction states
+  if (typeof smoothCascadeIndex !== 'undefined') smoothCascadeIndex = 0;
+  if (typeof cascadePanX !== 'undefined') cascadePanX = 0;
+  if (typeof isCascadeFocused !== 'undefined') isCascadeFocused = false;
+  if (typeof activePsicromiaIndex !== 'undefined') activePsicromiaIndex = 0;
+  
+  buildMorphingCards();
+}
+
+function populateFilterDropdown() {
+  const dropdown = document.getElementById('filter-dropdown');
+  if (!dropdown) return;
+  dropdown.innerHTML = '';
+  
+  const tags = getUniqueTags();
+  
+  const allBtn = document.createElement('button');
+  allBtn.className = 'filter-option' + (currentFilterTag === 'All' ? ' selected' : '');
+  allBtn.innerText = 'Todos';
+  allBtn.onclick = () => applyFilter('All');
+  dropdown.appendChild(allBtn);
+  
+  tags.forEach(tag => {
+    const btn = document.createElement('button');
+    btn.className = 'filter-option' + (currentFilterTag === tag ? ' selected' : '');
+    btn.innerText = tag;
+    btn.onclick = () => applyFilter(tag);
+    dropdown.appendChild(btn);
+  });
+}
+
+function getActiveProjects() {
+  if (currentFilterTag !== 'All') {
+    return projectsDb.filter(p => p.tags && p.tags.includes(currentFilterTag));
+  }
+  return projectsDb;
+}
+
 let combinedMediaItems = [...projectsDb];
 let morphCards = [];
 
@@ -328,7 +417,13 @@ window.addEventListener('DOMContentLoaded', () => {
 
   // If the loader finished its fadeout before main.js initialized, play entry anims now
   if (window.loaderFinished) {
-    animateOrbitEntry();
+    if (window.initSiteEntry) {
+      window.initSiteEntry();
+    } else if (IS_MOBILE) {
+      initMobileView();
+    } else {
+      animateOrbitEntry();
+    }
   }
 
   document.addEventListener('mousemove', (e) => {
@@ -952,19 +1047,6 @@ function renderGlobe(gCtx, SIZE) {
     gCtx.fillStyle = shadowGrad;
     gCtx.fill();
     
-    // 2. Franja Atmosférica Interna (Haze azul na borda iluminada do planeta)
-    const atmosphereInnerGrad = gCtx.createRadialGradient(
-      cx - R * 0.1, cy - R * 0.1, R * 0.85,
-      cx - R * 0.1, cy - R * 0.1, R
-    );
-    atmosphereInnerGrad.addColorStop(0, 'rgba(100, 185, 255, 0.0)');
-    atmosphereInnerGrad.addColorStop(0.7, 'rgba(100, 185, 255, 0.05)');
-    atmosphereInnerGrad.addColorStop(0.95, 'rgba(100, 185, 255, 0.22)');
-    atmosphereInnerGrad.addColorStop(1, 'rgba(100, 185, 255, 0.35)');
-
-    gCtx.fillStyle = atmosphereInnerGrad;
-    gCtx.fill();
-    
     gCtx.restore();
   } else {
     // Vector Fallback Mode (original code)
@@ -1016,19 +1098,6 @@ function renderGlobe(gCtx, SIZE) {
     gCtx.beginPath();
     gCtx.arc(cx, cy, R, 0, Math.PI * 2);
     gCtx.fillStyle = shadowGrad;
-    gCtx.fill();
-
-    // 2. Franja Atmosférica Interna (Haze azul na borda iluminada do planeta)
-    const atmosphereInnerGrad = gCtx.createRadialGradient(
-      cx - R * 0.1, cy - R * 0.1, R * 0.85,
-      cx - R * 0.1, cy - R * 0.1, R
-    );
-    atmosphereInnerGrad.addColorStop(0, 'rgba(100, 185, 255, 0.0)');
-    atmosphereInnerGrad.addColorStop(0.7, 'rgba(100, 185, 255, 0.05)');
-    atmosphereInnerGrad.addColorStop(0.95, 'rgba(100, 185, 255, 0.22)');
-    atmosphereInnerGrad.addColorStop(1, 'rgba(100, 185, 255, 0.35)');
-
-    gCtx.fillStyle = atmosphereInnerGrad;
     gCtx.fill();
 
     gCtx.restore();
@@ -1333,7 +1402,7 @@ function buildMorphingCards() {
   if (globeCanvas) container.appendChild(globeCanvas);
   if (globeInfoContainer) container.appendChild(globeInfoContainer);
   morphCards = [];
-  combinedMediaItems = [...projectsDb]; // Re-initialize in case data was updated in the admin panel
+  combinedMediaItems = [...getActiveProjects()]; // Re-initialize with filtered projects
   hoverScales = Array(combinedMediaItems.length).fill(1);
 
   combinedMediaItems.forEach((item, index) => {
@@ -1436,7 +1505,7 @@ function buildMorphingCards() {
       // Stop propagation to prevent background click from resetting focus
       e.stopPropagation();
 
-      const matchIdx = projectsDb.findIndex(p => p.id === item.id);
+      const matchIdx = combinedMediaItems.findIndex(p => p.id === item.id);
       if (activeView === 'orbit') {
         if (matchIdx !== -1) {
           smoothCascadeIndex = matchIdx;
@@ -1446,7 +1515,7 @@ function buildMorphingCards() {
         }
       } else if (activeView === 'cascade') {
         if (matchIdx !== -1) {
-          const M = projectsDb.length;
+          const M = combinedMediaItems.length;
           const wrappedActiveIndex = mod(Math.round(smoothCascadeIndex), M);
           if (wrappedActiveIndex === matchIdx && isCascadeFocused) {
             isCascadeFocused = false;
@@ -1576,7 +1645,8 @@ function updateUnifiedLoop() {
     
     // LERP the focus scale factor boost
     focusScaleProgress += ((isCascadeFocused ? 1 : 0) - focusScaleProgress) * 0.08;
-    cascadePanX += ((isCascadeFocused ? -150 : 0) - cascadePanX) * 0.08;
+    const targetPanX = isCascadeFocused ? (IS_MOBILE ? -40 : -150) : 0;
+    cascadePanX += (targetPanX - cascadePanX) * 0.08;
 
     if (!isAnimatingFocus) {
       smoothCascadeIndex += (activeCascadeIndex - smoothCascadeIndex) * 0.05;
@@ -1589,7 +1659,7 @@ function updateUnifiedLoop() {
     }
     
     // Prevent float overflow by shifting index by multiples of M
-    const M = projectsDb.length;
+    const M = combinedMediaItems.length;
     if (M > 0 && Math.abs(activeCascadeIndex) > M * 10) {
       const shift = Math.round(activeCascadeIndex / M) * M;
       activeCascadeIndex -= shift;
@@ -1617,24 +1687,24 @@ function updateUnifiedLoop() {
     // FILE MODE (formerly Cascade)
     let cx, cy, cz, cScale, cOpacity, cRotateY, cZIndex;
 
-    if (index < projectsDb.length) {
-      const M = projectsDb.length;
+    if (index < combinedMediaItems.length) {
+      const M = combinedMediaItems.length;
       const offset = getWrappedOffset(index, smoothCascadeIndex, M);
       const absOffset = Math.abs(offset);
       const roundedOffset = Math.round(offset);
       const isCenter = roundedOffset === 0;
 
       // Equal diagonal spacing like files in a folder
-      const spacingX = 110;
-      const spacingY = 130;
+      const spacingX = IS_MOBILE ? 45 : 110;
+      const spacingY = IS_MOBILE ? 55 : 130;
       const isActive = isCenter && isCascadeFocused;
 
       cx = offset * spacingX + (isActive ? 0 : cascadePanX);
-      cy = -offset * spacingY;
-      cz = isActive ? 80 : 0;
+      cy = -offset * spacingY + (IS_MOBILE ? -60 : 0);
+      cz = isActive ? (IS_MOBILE ? 40 : 80) : 0;
 
       // All cards same scale; only focused card gets larger
-      cScale = isActive ? 1.35 : 1.0;
+      cScale = isActive ? (IS_MOBILE ? 0.9 : 1.35) : (IS_MOBILE ? 0.7 : 1.0);
 
       cOpacity = 1.0;
       cRotateY = 0;
@@ -1677,7 +1747,7 @@ function updateUnifiedLoop() {
     // Apply Psicromia transition overlay
     const tp = psicromiaTransitionProgress.value;
     if (tp > 0) {
-      const M = projectsDb.length;
+      const M = combinedMediaItems.length;
       const wrappedActiveIndex = mod(Math.round(activeCascadeIndex), M);
       if (index === wrappedActiveIndex) {
         // Zoom and shift active card
@@ -1705,10 +1775,10 @@ function updateUnifiedLoop() {
 function updateProjectInfoPanel() {
   if (activeView !== 'cascade') return;
 
-  const M = projectsDb.length;
+  const M = combinedMediaItems.length;
   if (M === 0) return;
   const wrappedActiveIndex = mod(Math.round(activeCascadeIndex), M);
-  const item = projectsDb[wrappedActiveIndex];
+  const item = combinedMediaItems[wrappedActiveIndex];
   if (!item) return;
 
   const year = item.year || '';
@@ -1759,13 +1829,13 @@ function hideProjectInfoPanel() {
 }
 
 // ==========================================================================
-// DRAG LISTENERS
+// DRAG LISTENERS (POINTER EVENTS FOR TOUCH & MOUSE COMPATIBILITY)
 // ==========================================================================
 function bindSceneDrag() {
   const container = document.getElementById('projects-scene');
   const psicromiaContainer = document.getElementById('psicromia-scene');
   
-  const onMouseDown = (e) => {
+  const onPointerDown = (e) => {
     if (isEntryAnimating) return;
     if (e.button === 1) {
       e.preventDefault(); // Block middle-click auto-scroll icon
@@ -1790,7 +1860,7 @@ function bindSceneDrag() {
       return;
     }
 
-    if (e.button !== 0) return; // Only allow left-clicks for other dragging
+    if (e.button !== 0 && e.pointerType === 'mouse') return; // Only allow left-clicks for mouse
 
     if (e.target.id === 'earth-globe') {
       return;
@@ -1819,7 +1889,7 @@ function bindSceneDrag() {
     }
   };
 
-  container.addEventListener('mousedown', onMouseDown);
+  container.addEventListener('pointerdown', onPointerDown);
   container.addEventListener('click', (e) => {
     if (activeView === 'cascade' && isCascadeFocused) {
       if (dragDistance <= 6) {
@@ -1833,10 +1903,10 @@ function bindSceneDrag() {
     }
   });
   if (psicromiaContainer) {
-    psicromiaContainer.addEventListener('mousedown', onMouseDown);
+    psicromiaContainer.addEventListener('pointerdown', onPointerDown);
   }
 
-  document.addEventListener('mousemove', (e) => {
+  document.addEventListener('pointermove', (e) => {
     if (isEntryAnimating) return;
     if (isMouseDown) {
       const dx = e.clientX - startMouseX;
@@ -1884,7 +1954,7 @@ function bindSceneDrag() {
     }
   });
 
-  document.addEventListener('mouseup', () => {
+  document.addEventListener('pointerup', () => {
     if (isEntryAnimating) return;
     const wasDraggingOrbit = isDraggingOrbit;
 
@@ -1925,7 +1995,7 @@ function navigateCascade(dir) {
 }
 
 function triggerMomentumSpin(velocity) {
-  if (projectsDb.length === 0 || isSpinningEasterEgg || isSpinningMomentum) return;
+  if (combinedMediaItems.length === 0 || isSpinningEasterEgg || isSpinningMomentum) return;
 
   const N = combinedMediaItems.length;
   // Estimate final projected angle based on velocity.
@@ -2011,8 +2081,8 @@ function triggerMomentumSpin(velocity) {
 }
 
 function triggerEasterEggSpin() {
-  if (projectsDb.length === 0) return;
-  const randomIdx = Math.floor(Math.random() * projectsDb.length);
+  if (combinedMediaItems.length === 0) return;
+  const randomIdx = Math.floor(Math.random() * combinedMediaItems.length);
   const N = combinedMediaItems.length;
   const targetAngle = Math.PI / 2 - (randomIdx / N) * 2 * Math.PI;
 
@@ -2092,8 +2162,8 @@ function triggerEasterEggSpin() {
 }
 
 function triggerRandomProjectCascade() {
-  if (projectsDb.length === 0) return;
-  const M = projectsDb.length;
+  if (combinedMediaItems.length === 0) return;
+  const M = combinedMediaItems.length;
   let randomIdx = Math.floor(Math.random() * M);
   const currentActiveIdx = mod(Math.round(smoothCascadeIndex), M);
   if (M > 1 && randomIdx === currentActiveIdx) {
@@ -2149,6 +2219,58 @@ function animateOrbitEntry() {
 window.animateOrbitEntry = animateOrbitEntry;
 
 // ==========================================================================
+// INTERACTIVE MOBILE ENTRY & INITIALIZATION
+// ==========================================================================
+function initMobileView() {
+  const cursor = document.getElementById('cursor');
+  if (cursor) cursor.style.display = 'none';
+
+  const visualizerSelect = document.querySelector('.visualizer-select');
+  if (visualizerSelect) visualizerSelect.style.display = 'none';
+
+  const navBackContainer = document.getElementById('nav-back-container');
+  if (navBackContainer) navBackContainer.style.display = 'none';
+
+  // Configura estado inicial da Cascata
+  activeView = 'cascade';
+  document.body.classList.add('is-mobile');
+  document.getElementById('projects-scene').classList.add('active');
+
+  isEntryAnimating = true;
+  document.body.style.pointerEvents = 'none';
+
+  const isInstant = window.location.search.includes('instant=true');
+  const durationVal = isInstant ? 0 : 1.5;
+  const logoDuration = isInstant ? 0 : 1;
+
+  // Anima a entrada das cartas e barra de menu
+  const tl = gsap.timeline({
+    onComplete: () => {
+      document.body.style.pointerEvents = 'auto';
+      isEntryAnimating = false;
+      isCascadeFocused = true;
+      showProjectInfoPanel();
+    }
+  });
+
+  tl.fromTo('.logo', { y: -20, opacity: 0 }, { y: 0, opacity: 1, duration: logoDuration, ease: "power2.out" }, 0)
+    .fromTo('.nav', { y: -20, opacity: 0 }, { y: 0, opacity: 1, duration: logoDuration, ease: "power2.out" }, 0.2)
+    .to(transitionProgress, {
+      value: 1,
+      duration: durationVal,
+      ease: "power3.out"
+    }, 0);
+}
+
+window.initSiteEntry = function() {
+  if (IS_MOBILE) {
+    initMobileView();
+  } else {
+    animateOrbitEntry();
+  }
+};
+
+// ==========================================================================
 // CIRCLE MODE TOGGLE (Orbit view)
 // ==========================================================================
 let isCircleMode = false;
@@ -2169,6 +2291,15 @@ function toggleCircles() {
 // ==========================================================================
 // MORPH VIEW SWITCHER
 // ==========================================================================
+window.handleNavBack = function(e) {
+  e.preventDefault();
+  if (activeView === 'psicromia') {
+    exitPsicromia();
+  } else if (activeView === 'cascade') {
+    switchView('orbit');
+  }
+};
+
 function switchView(viewName, keepFocus = false) {
   if (isEntryAnimating) return;
   if (activeView === viewName) return;
@@ -2205,6 +2336,10 @@ function proceedWithSwitchView(viewName, keepFocus = false) {
   
   const prevActiveView = activeView;
   activeView = viewName;
+  
+  // Update body class to trigger animations for floating elements
+  document.body.classList.remove('view-orbit', 'view-cascade', 'view-psicromia');
+  document.body.classList.add(`view-${viewName}`);
 
   if (prevActiveView === 'orbit' && viewName !== 'orbit' && globeActive) {
     deactivateGlobe();
@@ -2222,15 +2357,20 @@ function proceedWithSwitchView(viewName, keepFocus = false) {
     });
   }
 
-  const cascadeBackBtn = document.getElementById('cascade-back-btn');
-  if (cascadeBackBtn) {
+  const navBackContainer = document.getElementById('nav-back-container');
+  const navBackBtn = document.getElementById('nav-back-btn');
+  if (navBackContainer && navBackBtn) {
     if (viewName === 'cascade') {
-      gsap.fromTo(cascadeBackBtn, 
-        { opacity: 0, y: -10 },
-        { opacity: 1, y: 0, duration: 0.5, ease: "power2.out", pointerEvents: 'auto' }
-      );
+      navBackContainer.style.display = 'block';
+      navBackBtn.innerHTML = 'Voltar 🌐';
+      setTimeout(() => navBackContainer.style.opacity = '1', 10);
+    } else if (viewName === 'psicromia') {
+      navBackContainer.style.display = 'block';
+      navBackBtn.innerHTML = 'Voltar 📁';
+      setTimeout(() => navBackContainer.style.opacity = '1', 10);
     } else {
-      gsap.to(cascadeBackBtn, { opacity: 0, y: -10, duration: 0.3, ease: "power2.in", pointerEvents: 'none' });
+      navBackContainer.style.opacity = '0';
+      setTimeout(() => { if (activeView === 'orbit') navBackContainer.style.display = 'none'; }, 300);
     }
   }
 
@@ -2459,10 +2599,10 @@ function buildPsicromiaGallery() {
   track.innerHTML = '';
   if (bannerContainer) bannerContainer.innerHTML = '';
 
-  const M = projectsDb.length;
+  const M = combinedMediaItems.length;
   if (M === 0) return;
   const wrappedActiveIndex = mod(Math.round(activeCascadeIndex), M);
-  const project = projectsDb[wrappedActiveIndex];
+  const project = combinedMediaItems[wrappedActiveIndex];
   if (!project) return;
 
   document.getElementById('detail-header-year').innerText = project.year || '';
@@ -2602,7 +2742,7 @@ function animatePsicromiaEntry() {
   const header = document.getElementById('project-detail-header');
   if (header) gsap.set(header, { x: 0, opacity: 1, clearProps: "transform" });
 
-  gsap.fromTo('.psicromia-back-btn', { x: -20, opacity: 0 }, { x: 0, opacity: 1, duration: 0.6, ease: "power2.out" });
+  // Back button is now animated in switchView
 
   const cards = document.querySelectorAll('.mosaic-card');
   if (cards.length > 0) {
@@ -2773,6 +2913,18 @@ function closeAllPanels() {
 function resetToHome(event) {
   if (event) event.preventDefault();
   closeAllPanels();
+  
+  if (IS_MOBILE) {
+    if (activeView === 'psicromia') {
+      exitPsicromia();
+      setTimeout(() => {
+        triggerRandomProjectCascade();
+      }, 350);
+    } else {
+      triggerRandomProjectCascade();
+    }
+    return;
+  }
   
   if (activeView === 'orbit') {
     triggerEasterEggSpin();
@@ -3123,6 +3275,54 @@ function renderAdminProjectsList() {
   });
 }
 
+function renderAdminTags(selectedTags) {
+  const container = document.getElementById('admin-tags-container');
+  if (!container) return;
+  container.innerHTML = '';
+  
+  const allTags = getUniqueTags();
+  allTags.forEach(tag => {
+    const isSelected = selectedTags.includes(tag);
+    
+    const label = document.createElement('label');
+    label.style.display = 'inline-flex';
+    label.style.alignItems = 'center';
+    label.style.gap = '6px';
+    label.style.fontSize = '12px';
+    label.style.background = isSelected ? 'var(--text-color)' : 'transparent';
+    label.style.color = isSelected ? 'var(--bg-color)' : 'var(--text-color)';
+    label.style.border = '1px solid var(--text-color)';
+    label.style.padding = '4px 12px';
+    label.style.borderRadius = '20px';
+    label.style.cursor = 'pointer';
+    label.style.transition = 'all 0.2s ease';
+    
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.value = tag;
+    checkbox.checked = isSelected;
+    checkbox.style.display = 'none';
+    
+    checkbox.onchange = (e) => {
+      label.style.background = e.target.checked ? 'var(--text-color)' : 'transparent';
+      label.style.color = e.target.checked ? 'var(--bg-color)' : 'var(--text-color)';
+      
+      const input = document.getElementById('form-project-tags');
+      let currentTags = input.value.split(',').map(t => t.trim()).filter(t => t);
+      
+      if (e.target.checked) {
+        if (!currentTags.includes(tag)) currentTags.push(tag);
+      } else {
+        currentTags = currentTags.filter(t => t !== tag);
+      }
+      input.value = currentTags.join(', ');
+    };
+    
+    label.appendChild(checkbox);
+    label.appendChild(document.createTextNode(tag));
+    container.appendChild(label);
+  });
+}
 let activeEditingProjectId = null;
 
 function openProjectForm(projectId = null) {
@@ -3162,6 +3362,7 @@ function openProjectForm(projectId = null) {
 
       document.getElementById('form-project-year').value = project.year || '';
       document.getElementById('form-project-tags').value = (project.tags || []).join(', ');
+      renderAdminTags(project.tags || []);
       document.getElementById('form-project-cover').value = project.image || '';
       updateCoverPreview(project.image || '');
       document.getElementById('form-project-columns').value = project.columns || '1';
@@ -3178,6 +3379,7 @@ function openProjectForm(projectId = null) {
       document.getElementById('form-project-id').value = '';
       document.getElementById('form-project-id').disabled = false;
       document.getElementById('form-project-columns').value = '1';
+      renderAdminTags([]);
       updateCoverPreview('');
     // Add one default media row
     addGalleryMediaRow();
